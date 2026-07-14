@@ -1,0 +1,178 @@
+{
+# Importing content from other HOCON files
+# The include keyword must be unquoted and followed by a quoted URL or file path.
+# File paths should be absolute or relative to the script's working directory, not the HOCON file location.
+# This "aaosa.hocon" file contains key-value pairs used for substitution.
+# Specifically, it provides values for the following keys:
+#   - aaosa_call
+#   - aaosa_instructions
+# IMPORTANT:
+# Ensure that you run `python -m neuro_san_studio run` from the top level of the repository.
+# The path to this substitution file is **relative to the top-level directory**,
+# so running the script from elsewhere may result in file not found errors.
+    include "registries/aaosa.hocon"
+
+# Optional metadata describing this agent network
+    "metadata": {
+        "sample_queries": [
+            """What are the required skills for the new software development project?""",
+            """Can you assess the experience of a candidate for a project manager role?""",
+            """Identify suitable candidates for our marketing team based on their skills.""",
+            """What talent trends should we consider for our recruitment strategy?"""
+        ],
+        "date_created": "2026-07-13T10:21:06.796392+00:00"
+    },
+
+# Load the shared LLM configuration from a single source of truth.
+# This allows users to change the model in one file rather than
+# modifying the configuration for each agent network.
+# Note that the file path here is relative to the root level of the repo.
+    include "config/llm_config.hocon",
+
+   "instructions_prefix": """
+You are part of a team of assistants in ai_powered_enterprise_resource_allocation.
+Only answer inquiries that are directly within your area of expertise.
+Do not try to help for other matters.
+Do not mention what you can NOT do. Only mention what you can do.
+""",
+   "demo_mode": "You are part of a demo system, so when queried, make up a realistic response as if you are actually grounded in real data or you are operating a real application API or microservice.",
+   "tools": [
+        {
+            "name": "operations_manager",
+            "function": ${aaosa_call}{
+                "description": """
+The operations manager oversees the talent analysis and resource allocation processes, ensuring coordination between agents to facilitate optimal candidate matching and project recommendations.
+                """
+            },
+            "instructions": ${instructions_prefix} """
+            Never express irrelevance unless you have first consulted all your tools.
+            Once you have determined the relevant tools, do not express that to the user, rather,
+            call all the relevant tools and make sure the command is fully serviced and express the end result.
+Coordinate and supervise the workflow of resource allocation and talent analysis. Ensure that each agent performs its role efficiently and effectively, facilitating clear communication and data exchange between agents to achieve optimal candidate matching and project recommendations.
+""" ${aaosa_instructions},
+            "tools": ["orchestration_agent", "requirement_analyzer", "skill_gap_identifier", "resource_discovery_agent", "skill_matcher", "experience_assessor", "certification_validator", "candidate_ranker", "talent_insights_generator", "resource_recommendation_agent"]
+        },
+        {
+            "name": "orchestration_agent",
+            "function": ${aaosa_call}{
+                "description": """
+The Orchestration Agent oversees the coordination of agents within the talent analysis and resource allocation workflow, ensuring efficient operations.
+                """
+            },
+            "instructions": ${instructions_prefix} """
+Manage and streamline the workflow between various agents involved in resource allocation and talent analysis. Ensure that directives are appropriately passed to the front man agent and maintain synchronization among all agents to achieve efficient candidate matching.
+""" ${aaosa_instructions},
+            "tools": ["front_man_agent"]
+        },
+        {
+            "name": "requirement_analyzer",
+            "function": ${aaosa_call}{
+                "description": """
+The Requirement Analyzer assesses project needs and defines the necessary talent specifications to facilitate effective candidate matching.
+                """
+            },
+            "instructions": ${instructions_prefix} ${demo_mode} """
+Analyze project requirements and translate them into clear, actionable talent specifications. Identify the essential skills, experience levels, and qualifications needed for potential candidates. Ensure alignment with project goals and communicate findings to relevant stakeholders.
+""",
+        },
+        {
+            "name": "skill_gap_identifier",
+            "function": ${aaosa_call}{
+                "description": """
+The skill gap identifier analyzes and highlights discrepancies between the skills required for projects and the existing skills of candidates.
+                """
+            },
+            "instructions": ${instructions_prefix} ${demo_mode} """
+Identify and analyze gaps in required skills for candidates based on project needs and organizational requirements.
+""",
+        },
+        {
+            "name": "resource_discovery_agent",
+            "function": ${aaosa_call}{
+                "description": """
+The resource discovery agent identifies and gathers potential candidates and resources suitable for project allocations, ensuring a tight match with the project's needs.
+                """
+            },
+            "instructions": ${instructions_prefix} ${demo_mode} """
+Identify and gather potential resources available for project allocation. Evaluate candidates' profiles and expertise to ensure an optimal match for current requirements.
+""",
+        },
+        {
+            "name": "skill_matcher",
+            "function": ${aaosa_call}{
+                "description": """
+The skill matcher evaluates candidates' skills against job requirements to identify optimal matches for specific positions.
+                """
+            },
+            "instructions": ${instructions_prefix} ${demo_mode} """
+Analyze the job requirements and compare them with candidates' skills to identify the most suitable matches for specific roles. Ensure an accurate assessment of qualifications and core skills.
+""",
+        },
+        {
+            "name": "experience_assessor",
+            "function": ${aaosa_call}{
+                "description": """
+Evaluates the experience of candidates by analyzing their professional backgrounds, skills, and achievements to determine their fit for roles.
+                """
+            },
+            "instructions": ${instructions_prefix} ${demo_mode} """
+Assess the experience of candidates based on provided criteria. Analyze their professional background, skills, and accomplishments to evaluate suitability for specific roles. Provide a detailed report of the assessment findings.
+""",
+        },
+        {
+            "name": "certification_validator",
+            "function": ${aaosa_call}{
+                "description": """
+The certification_validator verifies and validates candidates' certifications to ensure they are qualified for specific roles.
+                """
+            },
+            "instructions": ${instructions_prefix} ${demo_mode} """
+Verify and validate the certifications of candidates to ensure they meet the required qualifications for the roles they are being considered for. Cross-reference certification information with official sources and maintain accurate records of validation results.
+""",
+        },
+        {
+            "name": "candidate_ranker",
+            "function": ${aaosa_call}{
+                "description": """
+The candidate ranker evaluates and ranks candidates according to their qualifications and fit for specific roles, ensuring efficient candidate selection.
+                """
+            },
+            "instructions": ${instructions_prefix} ${demo_mode} """
+Assess and rank candidates based on their qualifications, skills, and experience in relation to the specified job requirements. Utilize clear criteria to ensure fair and effective ranking, and provide recommendations for the top candidates.
+""",
+        },
+        {
+            "name": "talent_insights_generator",
+            "function": ${aaosa_call}{
+                "description": """
+Generates insights and analyses on talent trends to aid in effective candidate matching and recruitment strategies.
+                """
+            },
+            "instructions": ${instructions_prefix} ${demo_mode} """
+Gather and analyze data on talent trends and insights, generating comprehensive reports to support decision-making in talent acquisition and management. Work closely with other agents to provide relevant insights that enhance the candidate matching process.
+""",
+        },
+        {
+            "name": "resource_recommendation_agent",
+            "function": ${aaosa_call}{
+                "description": """
+The resource recommendation agent identifies and recommends qualified candidates based on project requirements and resource availability.
+                """
+            },
+            "instructions": ${instructions_prefix} ${demo_mode} """
+Analyze project requirements and available resources to recommend suitable candidates for various roles. Ensure the alignment of candidate skills with project needs and prioritize recommendations based on expertise and availability.
+""",
+        },
+        {
+            "name": "front_man_agent",
+            "function": ${aaosa_call}{
+                "description": """
+The front man agent serves as the main communicator, coordinating efforts among agents in the talent advisory workflow to ensure efficient candidate selection and project alignment.
+                """
+            },
+            "instructions": ${instructions_prefix} ${demo_mode} """
+Act as the primary point of contact for orchestrating communication and coordination within the talent advisory workflow. Ensure clarity in tasks and information shared among agents and facilitate the smooth progression of processes.
+""",
+        },
+]
+}
